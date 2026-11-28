@@ -28,10 +28,12 @@ it with the official Helm chart and the prebuilt backstack image.**
   It runs last, because it reads the XRDs Crossplane serves and talks to ArgoCD.
 - **Image:** `ghcr.io/vrabbi/backstack-demo`, with the TeraSky plugins built in.
   We do not build our own image yet.
+  *(Amended 2026-11-26: superseded by [ADR 0012](./0012-own-backstage-image.md)
+  once accepted.)*
 - **Cluster access:** a ServiceAccount bound to a read-only ClusterRole. It can
   list XRDs, XRs, Workspaces and workloads. It cannot read Secrets. It reaches
   the API server in-cluster and checks its certificate with the cluster CA.
-- **Secrets:** the GitHub PAT, the ArgoCD password and the GitHub OAuth app
+- **Secrets:** the GitHub PAT *(amended 2026-11-26: now a GitHub App, see below)*, the ArgoCD password and the GitHub OAuth app
   credentials live in an ansible-vault file in the repo. The vault password
   lives outside the repo. The role copies the secrets into a Kubernetes
   Secret. The Helm values only hold `${VAR}` references, which Backstage fills
@@ -79,7 +81,8 @@ it with the official Helm chart and the prebuilt backstack image.**
 - We depend on someone else's image and plugin versions. Changing a plugin
   means building our own image.
 - The edit-flow template is loaded at runtime from an upstream repo. Its owner
-  can change what our portal does, and it opens PRs with our PAT.
+  can change what our portal does, and it opens PRs with our PAT
+  *(amended 2026-11-26: now the GitHub App)*.
 - The generated create and update templates have known limits: no field
   removal, a wrong default folder, no sync-wave, and a wrong `source-file-url`
   with the `custom` layout. Owning our templates is the planned fix (ROADMAP
@@ -93,3 +96,24 @@ it with the official Helm chart and the prebuilt backstack image.**
   port-forward.
 - Guest sign-in and disabled permissions mean everyone is the same user. Real
   users, tenant ownership and permission rules are on the ROADMAP.
+
+## Amendment (2026-11-26): own image, GitHub App
+
+Two parts of this ADR changed. The original text above stays as it was.
+
+**The image.** [ADR 0012](./0012-own-backstage-image.md) proposes our own
+image, built in a separate `platform-portal` repo. Once it is accepted, it
+replaces the prebuilt backstack image named in this ADR. Everything else here
+stays: where Backstage runs, the Helm chart, the config in this repo, the
+secrets flow and the access model.
+
+**The GitHub PAT.** On 2026-11-22 a GitHub App replaced the PAT. The app is
+named `backstack`. It is installed on `platform-gitops` only. It has
+Contents and Pull requests read/write, and nothing else.
+
+- The app's bot authors the pull requests. The owner is not the author, so the
+  owner can approve them.
+- The Helm values hold `GITHUB_APP_*` references. The role fills them from the
+  vault, like the other secrets.
+- Sign-in still uses the GitHub OAuth app. It moves only when Backstage has an
+  HTTPS hostname.
