@@ -37,7 +37,8 @@ The control plane keeps all config and deploys the image.**
   config. Permission policy and sign-in come after, as new releases.
 - **Semver tags.** A git tag `vX.Y.Z` makes CI build the image and push
   `ghcr.io/lordpangan/platform-portal:X.Y.Z`. There is no `latest` and no
-  sha tag. A minor release is a Backstage upgrade or a plugin added or removed.
+  sha tag.
+  *(Amended 2026-11-28: see below.)* A minor release is a Backstage upgrade or a plugin added or removed.
   A patch is a fix. `1.0.0` is when sign-in and permissions land.
 - **Public image.** The cluster pulls it with no pull secret. It holds no
   secret: config and credentials come in at runtime.
@@ -73,3 +74,35 @@ The control plane keeps all config and deploys the image.**
   move. Only the image line in the Helm values changes.
 - Permission policy and sign-in become normal code changes with tests, in the
   portal repo.
+
+## Amendment (2026-11-28): automatic release on merge
+
+The original text above stays as it was. One part changed: how a release
+starts.
+
+**Before.** A person created the git tag `vX.Y.Z` by hand. The tag made CI
+push the image.
+
+**Now.** Every merge to `main` makes a release by itself. CI picks the next
+version, builds and pushes `ghcr.io/lordpangan/platform-portal:X.Y.Z`, and only
+then creates the tag `vX.Y.Z` and a GitHub release.
+
+- **Patch by default.** The PR labels `minor` and `major` choose a bigger bump.
+  `major` wins if both are set. The first release is `0.1.0`.
+- **Path deny list.** If a merge changes only files that cannot change the
+  image (`*.md`, `docs/**`, `.github/**`, `devbox.json`, `devbox.lock`), CI
+  skips the release. Those changes ship with the next one.
+- **One release at a time.** A concurrency group stops two merges from picking
+  the same version.
+- **Tag after push.** If the image push fails, no tag exists, so the version is
+  not used up.
+
+**Why.** No one pushes to `main` directly. A manual tag step is easy to forget
+or to put on the wrong commit.
+
+**Rejected:**
+
+- **A tag-triggered workflow.** CI would have to push the tag. A tag pushed with
+  `GITHUB_TOKEN` does not start other workflows, so the image build would not run.
+- **A `no-release` label.** A person must remember it. The path deny list does
+  the same job with no action.
