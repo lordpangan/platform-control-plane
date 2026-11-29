@@ -28,8 +28,8 @@ it with the official Helm chart and the prebuilt backstack image.**
   It runs last, because it reads the XRDs Crossplane serves and talks to ArgoCD.
 - **Image:** `ghcr.io/vrabbi/backstack-demo`, with the TeraSky plugins built in.
   We do not build our own image yet.
-  *(Amended 2026-11-26: superseded by [ADR 0012](./0012-own-backstage-image.md)
-  once accepted.)*
+  *(Amended 2026-11-26: superseded by [ADR 0012](./0012-own-backstage-image.md),
+  accepted 2026-11-29.)*
 - **Cluster access:** a ServiceAccount bound to a read-only ClusterRole. It can
   list XRDs, XRs, Workspaces and workloads. It cannot read Secrets. It reaches
   the API server in-cluster and checks its certificate with the cluster CA.
@@ -101,9 +101,9 @@ it with the official Helm chart and the prebuilt backstack image.**
 
 Two parts of this ADR changed. The original text above stays as it was.
 
-**The image.** [ADR 0012](./0012-own-backstage-image.md) proposes our own
-image, built in a separate `platform-portal` repo. Once it is accepted, it
-replaces the prebuilt backstack image named in this ADR. Everything else here
+**The image.** [ADR 0012](./0012-own-backstage-image.md) (accepted 2026-11-29)
+replaces the prebuilt backstack image named in this ADR with our own image,
+built in a separate `platform-portal` repo. Everything else here
 stays: where Backstage runs, the Helm chart, the config in this repo, the
 secrets flow and the access model.
 

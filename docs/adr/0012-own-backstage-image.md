@@ -1,9 +1,8 @@
 # ADR 0012 — Build our own Backstage image, in its own repo
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-11-29)
 - **Date:** 2026-11-26
 - **Changes:** the image part of [ADR 0009](./0009-backstage-deployment.md)
-  (once accepted)
 
 ## Context
 

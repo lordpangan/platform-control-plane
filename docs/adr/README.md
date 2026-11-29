@@ -14,8 +14,9 @@ decision changes, add a new ADR that supersedes the old one.
 | [0006](./0006-scoped-iam-user-for-platform-identity.md) | A scoped IAM user for the platform (Crossplane) identity | Accepted |
 | [0007](./0007-gitops-bootstrap-seed.md) | The GitOps bootstrap seam: a seed here, content in the GitOps repo | Accepted |
 | [0008](./0008-argocd-health-check-for-crossplane-xrs.md) | Teach ArgoCD to read XR readiness with a Lua health check | Accepted |
-| [0009](./0009-backstage-deployment.md) | How Backstage is deployed: in the brain, by Ansible, prebuilt image | Accepted |
+| [0009](./0009-backstage-deployment.md) | How Backstage is deployed: in the brain, by Ansible, prebuilt image | Accepted (image part superseded by 0012) |
 | [0010](./0010-own-the-backstage-templates.md) | Own the Backstage templates; turn off generated forms | Accepted |
+| [0012](./0012-own-backstage-image.md) | Build our own Backstage image, in its own repo (`platform-portal`) | Accepted |
 
 > These two are system-wide decisions, so they live in the control-plane repo.
 > Repo-specific decisions live in that repo's own `docs/adr/`.
