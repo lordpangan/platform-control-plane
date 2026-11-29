@@ -106,11 +106,41 @@ form submit ──▶ Backstage opens a PR ──▶ you review + merge ──�
   is blank, and `update-claim` fails with "no source-file-url annotation".
   Claims made by our create form get it; hand-written ones need it added.
 - **Edit flow needs GitHub login.** Step 2 opens a GitHub popup. That is the
-  OAuth app (`auth.providers.github`), not the GitHub App. Sign-in moves to the
-  GitHub App once Backstage has an HTTPS hostname.
+  OAuth app (`auth.providers.github`), not the GitHub App. It is the same
+  OAuth app as sign-in, but the first edit asks GitHub for one more
+  permission (`repo`), so a consent popup opens.
 - **Open http://localhost:7007, not 127.0.0.1.** On 127.0.0.1 the GitHub
   popup logs in, then fails with "popup was closed". Backstage sends the login
   result only to its `baseUrl` (`localhost`).
+
+## Sign-in
+
+You sign in with GitHub. Guest access is off (ADR 0013).
+
+1. GitHub tells Backstage your username, e.g. `lordpangan`.
+2. Backstage looks for a catalog `User` with that name. No match: sign-in is
+   refused ("unable to resolve user identity").
+3. The User's `memberOf` gives your team.
+
+The users and teams are in the `backstage-config` ConfigMap in
+`templates/backstage-values.yaml.j2`. To add a person, add a User with their
+GitHub username, then run the role:
+
+```yaml
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: their-github-username
+spec:
+  memberOf: [team-a]
+```
+
+Teams today: `platform`, `team-a`, `team-b`. The group `guests` has no members.
+It stays until tenant ownership, because templates in platform-gitops still
+name it as owner.
+
+The database is in memory. After a pod restart, open tabs get errors: reload
+the page. The browser cookie signs you back in.
 
 ## GitHub App
 
@@ -131,6 +161,6 @@ Put the App ID, client ID, client secret and private key in the vault as
 `.pem`, as a `|` block). Only installs owned by `backstage_gitops_owner` are used.
 - **Changes show up slowly.** New XRs, new XRDs and annotation changes can
   take up to 10 minutes (the 600s poll). Restart the pod to refresh now.
-- **Sign-in is guest only.** Everyone is the same user and permissions are
-  off. Real users, tenant ownership and permission rules are on the ROADMAP
+- **Permissions are off.** Sign-in works, but every signed-in user can see and
+  do everything. Tenant ownership and permission rules are on the ROADMAP
   (Phase 8).

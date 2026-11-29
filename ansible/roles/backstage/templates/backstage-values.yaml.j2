@@ -98,13 +98,15 @@ backstage:
         type: local
     auth:
       providers:
-        guest:
-          # Required: the guest provider refuses to start in a production build.
-          dangerouslyAllowOutsideDevelopment: true
+        # GitHub sign-in only (ADR 0013). No guest provider.
         github:
           development:          # key = auth environment; the frontend requests env=development.
             clientId: ${AUTH_GITHUB_CLIENT_ID}
             clientSecret: ${AUTH_GITHUB_CLIENT_SECRET}
+            signIn:
+              resolvers:
+                # GitHub username -> catalog User of the same name. No match: refused.
+                - resolver: usernameMatchingUserEntityName
     catalog:
       rules:
         - allow: [Component, System, API, Resource, Location, Template, User, Group]
@@ -195,20 +197,48 @@ extraDeploy:
     data:
       config.yaml: |
         ---
+        # Who can sign in. A User name must match the GitHub username;
+        # memberOf gives the team. Add a person here (ADR 0013).
         apiVersion: backstage.io/v1alpha1
         kind: User
         metadata:
-          name: guest
+          name: lordpangan
         spec:
-          memberOf: [guests]
+          memberOf: [platform]
         ---
+        apiVersion: backstage.io/v1alpha1
+        kind: Group
+        metadata:
+          name: platform
+        spec:
+          type: team
+          children: [kubernetes-auto-ingested]
+        ---
+        apiVersion: backstage.io/v1alpha1
+        kind: Group
+        metadata:
+          name: team-a
+        spec:
+          type: team
+          children: []
+        ---
+        apiVersion: backstage.io/v1alpha1
+        kind: Group
+        metadata:
+          name: team-b
+        spec:
+          type: team
+          children: []
+        ---
+        # No members. Kept because platform-gitops templates and claims still
+        # name group:default/guests as owner; removed with tenant ownership.
         apiVersion: backstage.io/v1alpha1
         kind: Group
         metadata:
           name: guests
         spec:
           type: team
-          children: [kubernetes-auto-ingested]
+          children: []
         ---
         # Default owner the kubernetesIngestor stamps on every ingested entity.
         # Must exist, or each XR/MR page warns about a missing relation.
@@ -226,4 +256,4 @@ extraDeploy:
         metadata:
           name: {{ kind_cluster_name }}
         spec:
-          owner: guests
+          owner: platform
