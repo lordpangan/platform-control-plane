@@ -1,6 +1,6 @@
 # ADR 0013 — GitHub sign-in, with the catalog as the allow list
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-29
 
 ## Context
@@ -28,10 +28,11 @@ has the same name.**
 - Users and teams are written by hand in the `backstage-config` ConfigMap:
   groups `platform`, `team-a`, `team-b`, and one `User` per person. The GitHub
   account is personal, not an organization, so there is no org to import.
-- Sign-in uses the existing OAuth app (`AUTH_GITHUB_*`), the same login the
-  edit form already uses. GitHub accepts the `http://localhost:7007`
-  callback, so this works before Gateway API.
-- PRs are still opened by the GitHub App. Sign-in does not change who
+- Sign-in uses the login GitHub App (`AUTH_GITHUB_*`), the same login the
+  edit form already uses. It is not `backstack`, the App that opens PRs.
+  GitHub accepts the `http://localhost:7007` callback, so this works before
+  Gateway API.
+- PRs are still opened by the `backstack` App. Sign-in does not change who
   authors a PR.
 
 ## Alternatives rejected
