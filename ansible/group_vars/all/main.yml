@@ -94,8 +94,8 @@ backstage_chart_repo_name: backstage
 backstage_chart_repo_url: "https://backstage.github.io/charts"
 backstage_chart_version: "2.10.2"
 backstage_image_registry: ghcr.io
-backstage_image_repository: vrabbi/backstack-demo
-backstage_image_tag: "0.0.3"
+backstage_image_repository: lordpangan/platform-portal
+backstage_image_tag: "0.2.1"
 backstage_gitops_owner: lordpangan
 backstage_gitops_repo: platform-gitops
 backstage_argocd_password: "{{ vault_argocd_password }}"

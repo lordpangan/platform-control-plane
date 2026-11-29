@@ -52,11 +52,8 @@ backstage:
       # Frontend and backend are served from the same port in the image.
       baseUrl: http://localhost:7007
       packages: all
+      # The sidebar is code in platform-portal (packages/app/src/modules/nav).
       extensions:
-        - nav-item:search: false
-        - nav-item:user-settings: false
-        - nav-item:catalog: false
-        - nav-item:scaffolder: false
         - entity-card:catalog/has-subcomponents: false
         - entity-card:catalog/depends-on-components: false
         - entity-card:catalog/depends-on-resources: false

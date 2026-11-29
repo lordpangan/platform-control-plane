@@ -1,8 +1,10 @@
 # backstage role
 
 Installs Backstage on the brain cluster as the front door for the infra API
-(ADR 0002). It uses the backstack image (`ghcr.io/vrabbi/backstack-demo`),
-which has the TeraSky plugins baked in.
+(ADR 0002). It uses our own image, `ghcr.io/lordpangan/platform-portal`
+(ADR 0012), built from the [platform-portal](https://github.com/lordpangan/platform-portal)
+repo with the TeraSky plugins built in. To upgrade, set `backstage_image_tag` in
+`group_vars/all/main.yml` to a released version and run the role.
 
 Open it with `make backstage-ui-vm`, then go to http://localhost:7007.
 
