@@ -1,0 +1,15 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata: { name: require-project-owner }
+policies: [../files/policies/require-project-owner.yaml]
+resources: [resources.yaml]
+variables: values.yaml
+results:
+  - { policy: require-project-owner, rule: namespace-has-owner, kind: XNetwork, resources: [team-a/vpc-owned], result: pass }
+  - { policy: require-project-owner, rule: namespace-has-owner, kind: XEKSCluster, resources: [atlas/eks-owned], result: pass }
+  - { policy: require-project-owner, rule: namespace-has-owner, kind: XNetwork, resources: [no-owner/vpc-ns-no-owner], result: fail }
+  - { policy: require-project-owner, rule: namespace-has-owner, kind: XEKSCluster, resources: [bad-owner/eks-ns-bad-owner], result: fail }
+  - { policy: require-project-owner, rule: no-owner-on-claim, kind: XNetwork, resources: [team-a/vpc-owned], result: pass }
+  - { policy: require-project-owner, rule: no-owner-on-claim, kind: XNetwork, resources: [team-a/vpc-own-owner], result: fail }
+  - { policy: require-project-owner, rule: namespace-has-owner, kind: XNetwork, resources: [no-owner/vpc-deleting], result: skip }
+  - { policy: require-project-owner, rule: no-owner-on-claim, kind: XNetwork, resources: [no-owner/vpc-deleting], result: skip }

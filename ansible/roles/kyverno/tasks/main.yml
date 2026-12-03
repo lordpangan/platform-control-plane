@@ -21,3 +21,21 @@
   changed_when: >-
     'has been upgraded' in kyverno_install.stdout
     or 'has been installed' in kyverno_install.stdout
+
+- name: Copy the platform policies
+  ansible.builtin.copy:
+    src: policies/require-project-owner.yaml
+    dest: "{{ kind_config_remote | dirname }}/require-project-owner.yaml"
+    mode: "0644"
+
+- name: Apply the platform policies
+  ansible.builtin.command:
+    cmd: >-
+      kubectl --context {{ kube_context }} apply
+      -f {{ kind_config_remote | dirname }}/require-project-owner.yaml
+  register: kyverno_policies
+  # Kyverno's own webhook can lag a little behind the Helm wait.
+  retries: 5
+  delay: 5
+  until: kyverno_policies.rc == 0
+  changed_when: kyverno_policies.stdout is search('created|configured')

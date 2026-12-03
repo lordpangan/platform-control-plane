@@ -124,8 +124,11 @@ backstage:
       enabled: false
     kubernetesIngestor:
       argoIntegration: true
+      # The owner of a claim is the owner annotation on its namespace (ADR 0014).
+      inheritOwnerFromNamespace: true
       mappings:
-        namespaceModel: 'default'
+        # The claim's namespace (the project), so two projects can use one name.
+        namespaceModel: 'namespace'
         nameModel: 'name'
         titleModel: 'name'
         systemModel: 'cluster'
@@ -226,16 +229,6 @@ extraDeploy:
         kind: Group
         metadata:
           name: team-b
-        spec:
-          type: team
-          children: []
-        ---
-        # No members. Kept because platform-gitops templates and claims still
-        # name group:default/guests as owner; removed with tenant ownership.
-        apiVersion: backstage.io/v1alpha1
-        kind: Group
-        metadata:
-          name: guests
         spec:
           type: team
           children: []
