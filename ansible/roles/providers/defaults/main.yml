@@ -8,6 +8,15 @@
 engine_provider_name: provider-opentofu
 engine_provider_package: "xpkg.upbound.io/upbound/provider-opentofu:{{ provider_opentofu_version }}"
 
+# How long one tofu run (apply or destroy) may take before the provider kills it.
+# The provider default is 20m, and the kill is a SIGKILL: tofu saves no state and
+# leaves the DynamoDB lock behind. 90m is above the sum of the EKS tofu timeouts
+# (about 70m worst case, set in platform-gitops) plus init and plan, so tofu times
+# out first and exits cleanly. The provider runs with --max-reconcile-rate 1 by
+# default, so one long run delays every other Workspace. See ADR 0011.
+engine_provider_timeout: "90m"
+engine_runtime_config_name: "{{ engine_provider_name }}"
+
 # API group the provider serves (namespaced variant, for Crossplane v2).
 engine_api_group: opentofu.m.upbound.io
 
