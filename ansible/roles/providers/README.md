@@ -27,18 +27,18 @@ Note the lock ID.
 
 1. Pause the Workspace, so no new run starts:
    `kubectl annotate workspace <name> -n <ns> crossplane.io/paused=true`
-2. Find the work directory in the provider pod. It is `/tofu/<workspace UID>`
+2. Check that no tofu process is running. Only unlock if there is none:
+   `kubectl exec -n crossplane-system <provider pod> -- ps`
+3. Find the work directory in the provider pod. It is `/tofu/<workspace UID>`
    (`XP_TF_DIR` sets the root; the provider joins it with the Workspace UID):
    `kubectl get workspace <name> -n <ns> -o jsonpath='{.metadata.uid}'`
-3. Unlock from there:
+4. Unlock from there:
    `kubectl exec -n crossplane-system <provider pod> -- sh -c 'cd /tofu/<uid> && tofu force-unlock -force <ID>'`
-4. Unpause:
+5. Still paused, repair the state. A kill can leave the state behind AWS: AWS
+   created a resource, but the state does not know it. Compare
+   `tofu state list` (same directory) with what is in AWS. Import each missing
+   resource with `tofu import`. If you skip this, the next run tries to create
+   it again and fails.
+6. Unpause:
    `kubectl annotate workspace <name> -n <ns> crossplane.io/paused-`
-5. Check the Workspace goes Ready: `kubectl get workspace <name> -n <ns>`.
-
-Only unlock if no tofu process is running. Check with
-`kubectl exec -n crossplane-system <provider pod> -- ps`.
-
-**After a kill, the state can be behind reality.** The next plan shows the
-difference. A resource that AWS created but the state does not know needs
-`tofu import` (also you run it).
+7. Check the Workspace goes Ready: `kubectl get workspace <name> -n <ns>`.
