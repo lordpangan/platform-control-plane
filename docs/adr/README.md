@@ -20,6 +20,7 @@ decision changes, add a new ADR that supersedes the old one.
 | [0012](./0012-own-backstage-image.md) | Build our own Backstage image, in its own repo (`platform-portal`) | Accepted |
 | [0013](./0013-github-sign-in.md) | GitHub sign-in, with the catalog as the allow list | Accepted |
 | [0014](./0014-one-owner-per-project.md) | One owner per project, set on its namespace | Accepted |
+| [0015](./0015-access-and-approval-framework.md) | Access and approval: documented, not enforced | Proposed |
 
-> These two are system-wide decisions, so they live in the control-plane repo.
+> These are system-wide decisions, so they live in the control-plane repo.
 > Repo-specific decisions live in that repo's own `docs/adr/`.
