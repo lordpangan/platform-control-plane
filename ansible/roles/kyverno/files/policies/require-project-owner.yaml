@@ -1,0 +1,75 @@
+# One owner per project (ADR 0014). The owner is an annotation on the project's
+# namespace, and the Backstage ingestor copies it to every claim there. So:
+#   1. a claim needs a namespace that has an owner;
+#   2. a claim must not set its own owner, because that one would win.
+# CREATE and UPDATE only, and never while a claim is being deleted: a missing
+# owner must not block a teardown.
+# Every kind in platform.meridian.io must be namespaced (Crossplane v2 XRs, no
+# claims). A cluster-scoped kind has no namespace to read, so it is denied.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-project-owner
+  annotations:
+    policies.kyverno.io/title: Require a project owner
+    policies.kyverno.io/category: Ownership
+spec:
+  # Admission only: Kyverno has no read access to the claims for background scans.
+  background: false
+  rules:
+    - name: namespace-has-owner
+      match:
+        any:
+          - resources:
+              kinds: ["platform.meridian.io/*/*"]
+              operations: [CREATE, UPDATE]
+      context:
+        - name: nsOwner
+          apiCall:
+            urlPath: "/api/v1/namespaces/{{ request.object.metadata.namespace }}"
+            jmesPath: metadata.annotations."terasky.backstage.io/owner" || ''
+      preconditions:
+        all:
+          - key: "{{ request.object.metadata.deletionTimestamp || '' }}"
+            operator: Equals
+            value: ""
+      validate:
+        failureAction: Enforce
+        # Kyverno's default, written out: an UPDATE to a claim that already
+        # broke the rule is allowed, so Crossplane can still reconcile it.
+        allowExistingViolations: true
+        message: >-
+          The namespace has no owner. Set terasky.backstage.io/owner to
+          group:default/<team> in the project's namespace.yaml (ADR 0014).
+        deny:
+          conditions:
+            all:
+              - key: "{{ regex_match('^group:default/[a-z0-9][-a-z0-9]*$', nsOwner) }}"
+                operator: Equals
+                value: false
+
+    - name: no-owner-on-claim
+      match:
+        any:
+          - resources:
+              kinds: ["platform.meridian.io/*/*"]
+              operations: [CREATE, UPDATE]
+      preconditions:
+        all:
+          - key: "{{ request.object.metadata.deletionTimestamp || '' }}"
+            operator: Equals
+            value: ""
+      validate:
+        failureAction: Enforce
+        # Kyverno's default, written out: an UPDATE to a claim that already
+        # broke the rule is allowed, so Crossplane can still reconcile it.
+        allowExistingViolations: true
+        message: >-
+          Remove terasky.backstage.io/owner from the claim. The owner comes
+          from the project's namespace (ADR 0014).
+        deny:
+          conditions:
+            all:
+              - key: "{{ request.object.metadata.annotations.\"terasky.backstage.io/owner\" || '' }}"
+                operator: NotEquals
+                value: ""

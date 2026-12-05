@@ -1,0 +1,41 @@
+# Claims for kyverno-test.yaml. values.yaml gives each namespace its owner.
+apiVersion: platform.meridian.io/v1alpha1
+kind: XNetwork
+metadata: { name: vpc-owned, namespace: team-a }
+spec: { mode: dev }
+---
+apiVersion: platform.meridian.io/v1alpha1
+kind: XEKSCluster
+metadata: { name: eks-owned, namespace: atlas }
+spec: { mode: prd }
+---
+apiVersion: platform.meridian.io/v1alpha1
+kind: XNetwork
+metadata: { name: vpc-ns-no-owner, namespace: no-owner }
+spec: { mode: dev }
+---
+apiVersion: platform.meridian.io/v1alpha1
+kind: XEKSCluster
+metadata: { name: eks-ns-bad-owner, namespace: bad-owner }
+spec: { mode: dev }
+---
+apiVersion: platform.meridian.io/v1alpha1
+kind: XNetwork
+metadata:
+  name: vpc-own-owner
+  namespace: team-a
+  annotations:
+    terasky.backstage.io/owner: group:default/team-b
+spec: { mode: dev }
+---
+# Being deleted: never blocked, even in a namespace with no owner.
+apiVersion: platform.meridian.io/v1alpha1
+kind: XNetwork
+metadata:
+  name: vpc-deleting
+  namespace: no-owner
+  deletionTimestamp: "2026-11-30T00:00:00Z"
+  finalizers: [composite.apiextensions.crossplane.io]
+  annotations:
+    terasky.backstage.io/owner: group:default/team-b
+spec: { mode: dev }

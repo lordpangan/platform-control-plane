@@ -1,0 +1,13 @@
+# Offline stand-in for the namespace lookup in the policy.
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Values
+metadata: { name: values }
+policies:
+  - name: require-project-owner
+    resources:
+      - { name: vpc-owned, values: { nsOwner: group:default/team-a } }
+      - { name: eks-owned, values: { nsOwner: group:default/platform } }
+      - { name: vpc-ns-no-owner, values: { nsOwner: "" } }
+      - { name: eks-ns-bad-owner, values: { nsOwner: team-a } }
+      - { name: vpc-own-owner, values: { nsOwner: group:default/team-a } }
+      - { name: vpc-deleting, values: { nsOwner: "" } }

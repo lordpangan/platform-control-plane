@@ -135,12 +135,24 @@ spec:
   memberOf: [team-a]
 ```
 
-Teams today: `platform`, `team-a`, `team-b`. The group `guests` has no members.
-It stays until tenant ownership, because templates in platform-gitops still
-name it as owner.
+Teams today: `platform`, `team-a`, `team-b`.
 
 The database is in memory. After a pod restart, open tabs get errors: reload
 the page. The browser cookie signs you back in.
+
+## Ownership
+
+A project (tenant) has one owner team (ADR 0014). The owner is the annotation
+`terasky.backstage.io/owner` on the project's namespace, in platform-gitops
+`infra-requests/<project>/<environment>/namespace.yaml`. The ingestor copies it
+to every claim in that namespace (`inheritOwnerFromNamespace`). Kyverno refuses
+a claim in a namespace with no owner.
+
+A claim's entity is in the project's catalog namespace, for example
+`component:atlas/prd-vpc`. So two projects can use the same claim name.
+
+To change an owner: merge the PR, then restart the Backstage pod. A new team
+needs a Group here before a project can name it as owner.
 
 ## GitHub App
 
@@ -159,8 +171,11 @@ Put the App ID, client ID, client secret and private key in the vault as
 `vault_github_app_id`, `vault_github_app_client_id`,
 `vault_github_app_client_secret` and `vault_github_app_private_key` (the whole
 `.pem`, as a `|` block). Only installs owned by `backstage_gitops_owner` are used.
-- **Changes show up slowly.** New XRs, new XRDs and annotation changes can
-  take up to 10 minutes (the 600s poll). Restart the pod to refresh now.
+- **Changes show up slowly.** New XRs and new XRDs can take up to 10 minutes
+  (the 600s poll). Restart the pod to refresh now.
+- **A changed annotation needs a pod restart.** The ingestor adds and removes
+  entities, but does not update one it already knows. This includes a changed
+  owner.
 - **Permissions are off.** Sign-in works, but every signed-in user can see and
-  do everything. Tenant ownership and permission rules are on the ROADMAP
+  do everything. Permission rules are on the ROADMAP
   (Phase 8).
