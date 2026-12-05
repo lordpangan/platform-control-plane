@@ -66,6 +66,9 @@ namespace on the management cluster.**
   includes the last step of a delete.
 - Kyverno does not refuse an update to a claim that already broke the rule. So
   removing the owner of a project does not block its existing claims.
+- Every kind in `platform.meridian.io` must be namespaced. A cluster-scoped
+  kind has no project, so it needs its own owner rule (a new ADR) and another
+  API group. See the kyverno role README.
 - Promotion crosses projects: from a dev team's project to a prd project.
   platform-gitops ADR 0009 describes promotion inside one project. Revisit it
   with the app path.

@@ -4,6 +4,8 @@
 #   2. a claim must not set its own owner, because that one would win.
 # CREATE and UPDATE only, and never while a claim is being deleted: a missing
 # owner must not block a teardown.
+# Every kind in platform.meridian.io must be namespaced (Crossplane v2 XRs, no
+# claims). A cluster-scoped kind has no namespace to read, so it is denied.
 apiVersion: kyverno.io/v1
 kind: ClusterPolicy
 metadata:
@@ -33,6 +35,9 @@ spec:
             value: ""
       validate:
         failureAction: Enforce
+        # Kyverno's default, written out: an UPDATE to a claim that already
+        # broke the rule is allowed, so Crossplane can still reconcile it.
+        allowExistingViolations: true
         message: >-
           The namespace has no owner. Set terasky.backstage.io/owner to
           group:default/<team> in the project's namespace.yaml (ADR 0014).
@@ -56,6 +61,9 @@ spec:
             value: ""
       validate:
         failureAction: Enforce
+        # Kyverno's default, written out: an UPDATE to a claim that already
+        # broke the rule is allowed, so Crossplane can still reconcile it.
+        allowExistingViolations: true
         message: >-
           Remove terasky.backstage.io/owner from the claim. The owner comes
           from the project's namespace (ADR 0014).
