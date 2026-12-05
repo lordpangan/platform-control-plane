@@ -16,6 +16,7 @@ decision changes, add a new ADR that supersedes the old one.
 | [0008](./0008-argocd-health-check-for-crossplane-xrs.md) | Teach ArgoCD to read XR readiness with a Lua health check | Accepted |
 | [0009](./0009-backstage-deployment.md) | How Backstage is deployed: in the brain, by Ansible, prebuilt image | Accepted (image part superseded by 0012) |
 | [0010](./0010-own-the-backstage-templates.md) | Own the Backstage templates; turn off generated forms | Accepted |
+| [0011](./0011-opentofu-runs-time-out-before-the-provider-kills-them.md) | OpenTofu runs time out before the provider kills them | Proposed |
 | [0012](./0012-own-backstage-image.md) | Build our own Backstage image, in its own repo (`platform-portal`) | Accepted |
 | [0013](./0013-github-sign-in.md) | GitHub sign-in, with the catalog as the allow list | Accepted |
 | [0014](./0014-one-owner-per-project.md) | One owner per project, set on its namespace | Accepted |
