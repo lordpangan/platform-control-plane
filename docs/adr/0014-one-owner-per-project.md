@@ -1,6 +1,6 @@
 # ADR 0014 — One owner per project, set on its namespace
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-30
 
 ## Context
