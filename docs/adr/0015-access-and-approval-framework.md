@@ -48,7 +48,7 @@ organization.
 | Approve an infra PR | yes, every infra PR | no | no |
 | Approve a workload PR (future) | its own workloads | its own workloads | its own workloads |
 
-The shared kinds are `Template`, `API`, `Group`, `User`, `System`, `Domain` and
+The shared kinds are `Template`, `API`, `Group`, `User`, `System` and
 `Location`. The forms, the owner links and sign-in need them. `Component` and
 `Resource` are not shared, because claims are those kinds.
 
