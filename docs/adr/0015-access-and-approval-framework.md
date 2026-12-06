@@ -42,6 +42,7 @@ organization.
 | Action | `platform` | Owner team of a project (`team-a`) | Another team |
 |---|---|---|---|
 | See | everything | entities it owns, and the shared kinds | the shared kinds only |
+| Crossplane and Kyverno status (read) | everything | its own claims, in the tabs | readable by a direct API call (accepted gap) |
 | Request (create form) | any project | its own project | refused |
 | Edit | any claim | claims in its own project | refused |
 | Deploy a workload (future) | any cluster | its own cluster | only if on the cluster's allow list |
@@ -65,8 +66,9 @@ Approval rules:
 
 1. **Portal permissions.** A policy module in `platform-portal`: `platform`
    may do everything. A team reads and edits only what it owns, and reads the
-   shared kinds. Crossplane and Kyverno views follow the same rules, as far as
-   those plugins allow.
+   shared kinds. Teams get the Crossplane and Kyverno views. Those plugins
+   cannot check an owner, so another team's status is readable through the
+   plugin API. Accepted: see Consequences.
 2. **Request only into your own project.** A fixed list in a form cannot be
    filtered by a permission. So a scaffolder action, `meridian:check-project`,
    runs first in the create and edit templates. It fails when the user is not in
@@ -150,7 +152,11 @@ The steps are written where the work happens:
   namespace, the run fails.
 - The Crossplane and Kyverno plugins use permissions with no owner check. The
   policy cannot limit them per entity. The entity page is hidden, but a direct
-  call to the plugin backend is not checked by owner.
+  call to the plugin backend is not checked by owner. So a team can read
+  another team's status: the resource tree, Ready and Synced, and policy
+  results. Accepted, because it is read-only and holds no secrets, and teams
+  need these views for their own claims. The cluster-wide lists stay denied.
+  Revisit if status data becomes sensitive or the plugins add an owner check.
 - The policy refuses everything it does not list, for teams. A page may break on
   the first live check. The fix is one explicit rule.
 - The guard knows groups by `memberOf` and the user's relations. It does not
