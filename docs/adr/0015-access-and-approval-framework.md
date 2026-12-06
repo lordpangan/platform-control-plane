@@ -79,8 +79,8 @@ Approval rules:
    on `main` requires 1 approval and a code owner review.
 4. **PRs as the user.** The scaffolder opens the PR with the signed-in user's
    GitHub token. Then GitHub blocks self-approval.
-5. **Deploy allow list (future).** An annotation on the `XEKSCluster` claim
-   lists the teams that may deploy to it. See below.
+5. **Deploy allow list (future).** A `spec.deployers` field on the
+   `XEKSCluster` claim lists the teams that may deploy to it. See below.
 
 Backstage controls who can request. GitHub controls who can approve and merge.
 Both must be on. A direct PR to Git skips Backstage. So Git approval is the
@@ -92,14 +92,29 @@ Not built: there is no workload form yet. The proposal:
 
 - By default, only the team that owns the EKS cluster and `platform` may deploy
   workloads to it.
-- The owner may add teams. The claim carries them in an annotation, for example
-  `meridian.io/deployers: team-a,team-b`. The owner and `platform` need no
-  entry.
+- The owner may add teams. The claim carries them in its spec, for example:
+
+  ```yaml
+  # infra-requests/team-b/dev/eks.yaml
+  spec:
+    deployers: [team-a]
+  ```
+
+  The owner and `platform` need no entry. The field is optional, so the XRD
+  change is additive. The Composition ignores it, so no AWS resource changes.
 - A Kyverno policy on the workload claim enforces it. It finds the target
-  cluster claim, reads the annotation, and refuses a workload whose team is not
-  the owner, `platform` or on the list.
-- Changing the annotation is a PR on an infra claim, so `platform` approves it.
-  The edit template's project check makes sure only the owner team asks.
+  cluster claim, reads `spec.deployers`, and refuses a workload whose team is
+  not the owner, `platform` or on the list. Kyverno needs read access to
+  `XEKSCluster` claims.
+- The owner changes the list with the edit form, like any other spec field. The
+  edit template's project check makes sure only the owner team asks. The PR
+  touches `infra-requests/`, so `platform` approves it.
+- The edit form takes its fields from the `API` entity in
+  `definitions/eks/backstage-template.yaml`, a copy of the XRD spec. The field
+  must be in that copy too. The edit replaces the whole spec, so a field
+  missing from the copy is dropped on the next edit.
+- Removing a team from the list does not remove its running workloads. Kyverno
+  checks on create and update only. Removal needs a cleanup step.
 
 ### Order to apply
 
@@ -138,7 +153,12 @@ The steps are written where the work happens:
   It is a stopgap if the second person arrives first.
 - **Argo CD `AppProject` destinations as the deploy check.** Rejected as the
   first choice: the destination lists would have to be generated from the
-  annotations. Kept as a second layer.
+  claims. Kept as a second layer.
+- **The allow list as an annotation on the cluster claim**
+  (`meridian.io/deployers`). Rejected: the edit form (`update-claim`) writes
+  only `spec`. An annotation would need a hand-made PR, which skips the project
+  check, or a change to the shared edit template for one kind. An annotation
+  also has no schema, so a typo is not caught.
 
 ## Consequences
 

@@ -76,7 +76,6 @@ serve, and turn off form generation.**
   whole `spec`. Each `backstage-template.yaml` carries a comment to change both
   together.
 - **A new XRD no longer gets a form for free.** Each one needs its own
-  `backstage-template.yaml`. `XEKSCluster` doesn't have one yet: it's held back
-  until the own-image decision, which may bring corrected generated forms back.
+  `backstage-template.yaml`. `XNetwork` and `XEKSCluster` both have one.
 - YAML comments in claim files are lost on edit (the file is parsed and
   written back).
